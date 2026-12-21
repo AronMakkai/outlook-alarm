@@ -18,4 +18,5 @@ Personal sideload app (not on Play Store).
 ## Notes
 - Android doesn't let any app beat battery saver or total silence on its own. The app asks for the exemptions above, and while it's in total silence the app briefly switches to Priority mode for 15 seconds.
 - Each alarm sets alarm volume to maximum and plays for 10 seconds.
+- **Mute alarms until a date:** pick the last day you want silenced (e.g. your return date minus one). Alarms stay off until the end of that day, and Outlook notifications still show normally. **Turn alarms back on** clears it.
 - A 10-second cooldown stops repeats from one email.

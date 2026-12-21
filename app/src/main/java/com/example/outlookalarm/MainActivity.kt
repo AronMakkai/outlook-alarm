@@ -1,8 +1,9 @@
 package com.example.outlookalarm
 
 import android.app.Activity
-import android.content.ComponentName
+import android.app.DatePickerDialog
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
@@ -12,7 +13,9 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
-
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -48,6 +51,14 @@ class MainActivity : Activity() {
             AlarmPlayer.play(this)
         }
 
+        findViewById<Button>(R.id.muteButton).setOnClickListener { pickMuteDate() }
+
+        findViewById<Button>(R.id.clearMuteButton).setOnClickListener {
+            AlarmPrefs.setMuteUntil(this, 0L)
+            refreshStatus()
+            toast("Alarms are back on")
+        }
+
         findViewById<Button>(R.id.listenerButton).setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -78,6 +89,29 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Lets the user pick a date; alarms stay silent until the end of that day. */
+    private fun pickMuteDate() {
+        val today = Calendar.getInstance()
+        val dialog = DatePickerDialog(
+            this,
+            { _, year, month, day ->
+                // End of the chosen day, so the alarm comes back on the morning after
+                val end = Calendar.getInstance().apply {
+                    set(year, month, day, 23, 59, 59)
+                    set(Calendar.MILLISECOND, 999)
+                }
+                AlarmPrefs.setMuteUntil(this, end.timeInMillis)
+                refreshStatus()
+                toast("Alarms muted until ${formatDate(end.timeInMillis)}")
+            },
+            today.get(Calendar.YEAR),
+            today.get(Calendar.MONTH),
+            today.get(Calendar.DAY_OF_MONTH)
+        )
+        dialog.datePicker.minDate = System.currentTimeMillis()
+        dialog.show()
+    }
+
     private fun refreshStatus() {
         val nm = getSystemService(NotificationManager::class.java)
         val pm = getSystemService(PowerManager::class.java)
@@ -87,13 +121,22 @@ class MainActivity : Activity() {
         } else {
             RingtoneManager.getRingtone(this, soundUri)?.getTitle(this) ?: "Custom sound"
         }
+        val muteLine = if (AlarmPrefs.isMuted(this)) {
+            "Alarms muted until: ${formatDate(AlarmPrefs.getMuteUntil(this))}"
+        } else {
+            "Alarms: ON"
+        }
         statusText.text = listOf(
+            muteLine,
             "Outlook notifications access: ${onOff(isListenerEnabled())}",
             "Do Not Disturb access: ${onOff(nm.isNotificationPolicyAccessGranted)}",
             "Battery restrictions removed: ${onOff(pm.isIgnoringBatteryOptimizations(packageName))}",
             "Alarm sound: $soundName"
         ).joinToString("\n")
     }
+
+    private fun formatDate(millis: Long): String =
+        SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault()).format(millis)
 
     private fun isListenerEnabled(): Boolean {
         val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false

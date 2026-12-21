@@ -22,6 +22,9 @@ class OutlookAlarmService : NotificationListenerService() {
         // Logged so you can see the channel names in Logcat (filter: "OutlookAlarm")
         Log.d("OutlookAlarm", "Outlook channel: ${sbn.notification.channelId}")
 
+        // Muted (e.g. on holiday): Outlook still notifies normally, the alarm just stays silent
+        if (AlarmPrefs.isMuted(this)) return
+
         val now = System.currentTimeMillis()
         if (now - lastAlarmTime < cooldownMs) return
         lastAlarmTime = now
