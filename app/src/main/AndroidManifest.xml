@@ -13,6 +13,11 @@
     <!-- Lets the app open Outlook (Android 11+ package visibility) -->
     <queries>
         <package android:name="com.microsoft.office.outlook" />
+        <!-- Lets the app list every launchable app for "Choose alarm apps" -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -34,6 +39,10 @@
 
         <receiver
             android:name=".AlarmActionReceiver"
+            android:exported="false" />
+
+        <activity
+            android:name=".AppListActivity"
             android:exported="false" />
 
         <activity

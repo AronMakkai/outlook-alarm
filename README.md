@@ -9,6 +9,7 @@ Personal sideload app (not on Play Store). Styled to match Metro Darts: black, r
 3. Let Gradle sync finish, then press Run and choose the Galaxy Z Fold 8.
 
 ## Screens
+- **Choose alarm apps:** search the installed apps and tick any that should ring the alarm. Outlook is ticked by default. Changes save when you leave the screen.
 - **Home:** status, Open Outlook, alarm sound, volume, test, holiday mute, and a Permissions button.
 - **Permissions:** notifications (for holiday reminders), Outlook notification access, Do Not Disturb access, battery restrictions, and a Samsung tip.
 

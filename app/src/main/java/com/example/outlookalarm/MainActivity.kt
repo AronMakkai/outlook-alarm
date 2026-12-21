@@ -65,6 +65,10 @@ class MainActivity : Activity() {
             toast(if (AlarmPlayer.snooze(this)) "Snoozed for 2 minutes" else "No alarm is ringing")
         }
 
+        findViewById<Button>(R.id.appsButton).setOnClickListener {
+            startActivity(Intent(this, AppListActivity::class.java))
+        }
+
         // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
         findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
             val played = AlarmTrigger.fire(this, ignoreCooldown = true)
@@ -135,6 +139,7 @@ class MainActivity : Activity() {
         statusText.text = listOf(
             muteLine,
             "Alarm sound: $soundName",
+            "Apps that ring the alarm: ${AlarmPrefs.getWatchedPackages(this).size}",
             "Permissions on: ${AppPermissions.grantedCount(this)} of 4"
         ).joinToString("\n")
     }
