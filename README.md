@@ -8,10 +8,14 @@ Personal sideload app (not on Play Store).
 2. URL: `https://github.com/AronMakkai/outlook-alarm`, then Clone.
 3. Let Gradle sync finish, then press Run and choose the Galaxy Z Fold 8.
 
-## On the phone
-1. Enable developer options and USB debugging.
-2. Open the app and tap **Open notification access**, then turn on **Outlook Alarm**.
-3. Set the app's battery use to Unrestricted.
+## Setup on the phone
+1. Tap **Allow notification access** and turn on Outlook Alarm.
+2. Tap **Allow Do Not Disturb access** and turn on Outlook Alarm.
+3. Tap **Remove battery restrictions** and choose Allow.
+4. Samsung: Settings > Battery > Background usage limits > Never sleeping apps > add Outlook Alarm. Also turn off "Put unused apps to sleep" for it.
+5. Tap **Choose alarm sound**, pick a tone (or Silent), then **Test alarm** to check.
 
-## Narrowing to new mail
-Check Logcat (filter `OutlookAlarm`) for the Outlook channel IDs, then filter in `OutlookAlarmService.onNotificationPosted`.
+## Notes
+- Android doesn't let any app beat battery saver or total silence on its own. The app asks for the exemptions above, and while it's in total silence the app briefly switches to Priority mode for 15 seconds.
+- Each alarm sets alarm volume to maximum and plays for 10 seconds.
+- A 10-second cooldown stops repeats from one email.

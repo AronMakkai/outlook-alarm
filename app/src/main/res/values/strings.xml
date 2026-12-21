@@ -1,6 +1,3 @@
 <resources>
     <string name="app_name">Outlook Alarm</string>
-    <string name="status_enabled">Outlook alarm is ON.</string>
-    <string name="status_disabled">Outlook alarm is OFF. Turn on notification access below.</string>
-    <string name="open_access">Open notification access</string>
 </resources>

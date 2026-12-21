@@ -1,9 +1,7 @@
 package com.example.outlookalarm
 
 import android.app.Notification
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
+import android.app.NotificationManager
 import android.os.Handler
 import android.os.Looper
 import android.service.notification.NotificationListenerService
@@ -14,7 +12,6 @@ class OutlookAlarmService : NotificationListenerService() {
 
     private val outlookPackage = "com.microsoft.office.outlook"
     private val handler = Handler(Looper.getMainLooper())
-    private var player: MediaPlayer? = null
     private var lastAlarmTime = 0L
     private val cooldownMs = 10_000L
 
@@ -28,28 +25,31 @@ class OutlookAlarmService : NotificationListenerService() {
         val now = System.currentTimeMillis()
         if (now - lastAlarmTime < cooldownMs) return
         lastAlarmTime = now
-        playAlarm()
+
+        allowAlarmThroughSilence()
+        AlarmPlayer.play(applicationContext)
     }
 
-    private fun playAlarm() {
-        player?.release()
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        player = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsageType(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            setDataSource(applicationContext, uri)
-            prepare()
-            start()
-        }
-        handler.postDelayed({ player?.release(); player = null }, 5000)
+    /**
+     * If the phone is in total silence (Do Not Disturb), switch to Priority for 15 seconds
+     * so the alarm can sound, then switch back. Needs Do Not Disturb access from the user.
+     */
+    private fun allowAlarmThroughSilence() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) return
+        if (nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_NONE) return
+
+        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        handler.postDelayed({
+            // Only switch back if we're still in the mode we set, so we don't undo a user change
+            if (nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
+                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+            }
+        }, 15_000)
     }
 
     override fun onDestroy() {
-        player?.release()
+        AlarmPlayer.stop()
         super.onDestroy()
     }
 }

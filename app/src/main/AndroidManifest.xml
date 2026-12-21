@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lets the app set alarm volume to maximum -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Lets the app switch Do Not Disturb off total silence so the alarm can sound (user must grant access) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Lets the app ask to be excluded from battery optimisation -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Lets the app open Outlook (Android 11+ package visibility) -->
+    <queries>
+        <package android:name="com.microsoft.office.outlook" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:label="@string/app_name"
