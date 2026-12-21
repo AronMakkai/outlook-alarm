@@ -24,5 +24,7 @@ Personal sideload app (not on Play Store). Styled to match Metro Darts: black, r
 
 ## Notes
 - Android doesn't let any app beat battery saver or total silence on its own. The app asks for the exemptions above, and while in total silence it briefly switches to Priority mode for 15 seconds.
-- Each alarm sets alarm volume to maximum and plays for 10 seconds.
+- Each alarm sets alarm volume to maximum and keeps ringing until you tap **Stop** or **Snooze 2 min**. It also stops by itself after 2 minutes.
+- The ringing notification on the lock screen has the same Snooze and Stop buttons.
+- Snooze uses the app's background process, so it works while the app is running (which the notification listener keeps alive).
 - A 10-second cooldown stops repeats from one email.

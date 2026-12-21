@@ -32,6 +32,10 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".AlarmActionReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".PermissionsActivity"
             android:exported="false" />

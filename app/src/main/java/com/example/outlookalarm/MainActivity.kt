@@ -56,6 +56,15 @@ class MainActivity : Activity() {
             toast("Alarms are back on")
         }
 
+        findViewById<Button>(R.id.stopAlarmButton).setOnClickListener {
+            AlarmPlayer.stop()
+            toast("Alarm stopped")
+        }
+
+        findViewById<Button>(R.id.snoozeAlarmButton).setOnClickListener {
+            toast(if (AlarmPlayer.snooze(this)) "Snoozed for 2 minutes" else "No alarm is ringing")
+        }
+
         // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
         findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
             val played = AlarmTrigger.fire(this, ignoreCooldown = true)
