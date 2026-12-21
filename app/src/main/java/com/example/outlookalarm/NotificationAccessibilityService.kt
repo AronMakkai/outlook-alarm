@@ -19,7 +19,7 @@ class NotificationAccessibilityService : AccessibilityService() {
         if (pkg != OUTLOOK_PACKAGE) return
 
         Log.d("OutlookAlarm", "Accessibility saw a notification from $pkg")
-        AlarmTrigger.fire(this, pkg)
+        AlarmTrigger.fire(this)
     }
 
     override fun onInterrupt() {}
