@@ -29,7 +29,7 @@ object MuteNotifier {
         )
         val notification = Notification.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Outlook alarm muted")
+            .setContentTitle("Notification alarm muted")
             .setContentText("Alarms are silent until $untilText.")
             .setContentIntent(openApp)
             .setAutoCancel(true)

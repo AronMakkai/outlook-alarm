@@ -26,8 +26,9 @@ object AlarmPlayer {
     private val handler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private var appCtx: Context? = null
+    private var currentPkg: String? = null
     private val autoStop = Runnable { stop() }
-    private val snoozeReplay = Runnable { appCtx?.let { play(it) } }
+    private val snoozeReplay = Runnable { appCtx?.let { play(it, currentPkg) } }
 
     fun setMaxVolume(ctx: Context) {
         val am = ctx.getSystemService(AudioManager::class.java)
@@ -36,11 +37,15 @@ object AlarmPlayer {
 
     fun isRinging(): Boolean = player != null
 
-    /** Starts the alarm on the alarm channel at maximum volume. It keeps ringing until stopped or snoozed. */
-    fun play(ctx: Context) {
+    /**
+     * Starts the alarm with the sound chosen for [pkg] (null = default sound).
+     * It keeps ringing until stopped or snoozed.
+     */
+    fun play(ctx: Context, pkg: String?) {
         val app = ctx.applicationContext
         appCtx = app
-        val uri = AlarmPrefs.getSoundUri(app) ?: return
+        currentPkg = pkg
+        val uri = AlarmPrefs.getSoundUriFor(app, pkg) ?: return
         stop()
         setMaxVolume(app)
         try {
@@ -60,7 +65,7 @@ object AlarmPlayer {
             showRingingNotification(app)
             handler.postDelayed(autoStop, RING_MAX_MS)
         } catch (e: Exception) {
-            Log.e("OutlookAlarm", "Could not play alarm", e)
+            Log.e("NotificationAlarm", "Could not play alarm", e)
             halt()
         }
     }
@@ -106,8 +111,8 @@ object AlarmPlayer {
         val icon = Icon.createWithResource(ctx, android.R.drawable.ic_lock_idle_alarm)
         val notification = Notification.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Outlook alarm")
-            .setContentText("New Outlook notification")
+            .setContentTitle("Notification alarm")
+            .setContentText("New notification")
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(icon, "Snooze 2 min", snoozeIntent).build())
