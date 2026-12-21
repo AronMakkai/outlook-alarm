@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Amazon-inspired palette: dark navy base with orange accent -->
+    <color name="ic_launcher_background">#232F3E</color>
+    <color name="brand_navy">#232F3E</color>
+    <color name="brand_orange">#FF9900</color>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alarm clock icon. Shapes sit inside the 66dp safe zone so launcher masks don't clip them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Left and right alarm bells -->
+    <path
+        android:fillColor="#FF9900"
+        android:pathData="M34,22 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path
+        android:fillColor="#FF9900"
+        android:pathData="M74,22 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+
+    <!-- Clock body -->
+    <path
+        android:fillColor="#FF9900"
+        android:pathData="M54,58 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0" />
+
+    <!-- Clock face -->
+    <path
+        android:fillColor="#232F3E"
+        android:pathData="M54,58 m-20,0 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+
+    <!-- Hands -->
+    <path
+        android:strokeColor="#FF9900"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,58 L54,46 M54,58 L63,58" />
+</vector>
