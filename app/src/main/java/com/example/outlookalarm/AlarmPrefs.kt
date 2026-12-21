@@ -8,44 +8,50 @@ object AlarmPrefs {
     const val OUTLOOK_PACKAGE = "com.microsoft.office.outlook"
 
     private const val FILE = "alarm_prefs"
+    private const val KEY_SOUND = "sound_uri"
     private const val KEY_MUTE_UNTIL = "mute_until"
     private const val KEY_APPS = "watched_apps"
-    private const val KEY_SOUND_PREFIX = "sound_"
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-
-    /**
-     * The alarm sound for an app. pkg = null means the default alarm sound.
-     * Returns null if the app is set to silent.
-     */
-    fun getSoundUriFor(ctx: Context, pkg: String?): Uri? {
-        val default = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        if (pkg == null) return default
-        val key = KEY_SOUND_PREFIX + pkg
-        if (!prefs(ctx).contains(key)) return default
-        val saved = prefs(ctx).getString(key, "") ?: ""
+    /** Returns the chosen alarm sound, the default alarm if never chosen, or null if set to silent. */
+    fun getSoundUri(ctx: Context): Uri? {
+        val prefs = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_SOUND)) {
+            return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        }
+        val saved = prefs.getString(KEY_SOUND, "") ?: ""
         return if (saved.isEmpty()) null else Uri.parse(saved)
     }
 
-    fun setSoundUriFor(ctx: Context, pkg: String, uri: Uri?) {
-        prefs(ctx).edit().putString(KEY_SOUND_PREFIX + pkg, uri?.toString() ?: "").apply()
+    fun setSoundUri(ctx: Context, uri: Uri?) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SOUND, uri?.toString() ?: "")
+            .apply()
     }
 
     /** Apps whose notifications ring the alarm. Defaults to Outlook only. */
     fun getWatchedPackages(ctx: Context): Set<String> {
-        if (!prefs(ctx).contains(KEY_APPS)) return setOf(OUTLOOK_PACKAGE)
-        return prefs(ctx).getStringSet(KEY_APPS, emptySet())?.toSet() ?: emptySet()
+        val prefs = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_APPS)) return setOf(OUTLOOK_PACKAGE)
+        return prefs.getStringSet(KEY_APPS, emptySet())?.toSet() ?: emptySet()
     }
 
     fun setWatchedPackages(ctx: Context, packages: Set<String>) {
-        prefs(ctx).edit().putStringSet(KEY_APPS, packages.toSet()).apply()
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putStringSet(KEY_APPS, packages.toSet())
+            .apply()
     }
 
     /** Epoch millis when the mute ends, or 0 if not muted. */
-    fun getMuteUntil(ctx: Context): Long = prefs(ctx).getLong(KEY_MUTE_UNTIL, 0L)
+    fun getMuteUntil(ctx: Context): Long =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getLong(KEY_MUTE_UNTIL, 0L)
 
     fun setMuteUntil(ctx: Context, millis: Long) {
-        prefs(ctx).edit().putLong(KEY_MUTE_UNTIL, millis).apply()
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_MUTE_UNTIL, millis)
+            .apply()
     }
 
     fun isMuted(ctx: Context): Boolean = System.currentTimeMillis() < getMuteUntil(ctx)

@@ -61,7 +61,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_red"
             android:minHeight="52dp"
-            android:text="Allow notification access"
+            android:text="Allow Outlook notification access"
             android:textAllCaps="false"
             android:textColor="@color/white" />
 

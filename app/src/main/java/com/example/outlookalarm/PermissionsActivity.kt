@@ -54,7 +54,7 @@ class PermissionsActivity : Activity() {
     private fun refreshStatus() {
         statusText.text = listOf(
             "Notifications (holiday reminders): ${onOff(AppPermissions.canPostNotifications(this))}",
-            "Notification access: ${onOff(AppPermissions.isListenerEnabled(this))}",
+            "Outlook notification access: ${onOff(AppPermissions.isListenerEnabled(this))}",
             "Do Not Disturb access: ${onOff(AppPermissions.isDndGranted(this))}",
             "Battery restrictions removed: ${onOff(AppPermissions.isBatteryIgnored(this))}"
         ).joinToString("\n")

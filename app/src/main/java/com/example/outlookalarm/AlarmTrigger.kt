@@ -5,14 +5,14 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 
-/** Shared alarm logic, used by real notifications and the temporary test button. */
+/** Shared alarm logic, used by real Outlook notifications and the temporary test button. */
 object AlarmTrigger {
     private val handler = Handler(Looper.getMainLooper())
     private var lastAlarmTime = 0L
     private const val COOLDOWN_MS = 10_000L
 
-    /** Returns true if the alarm was played. pkg picks the app's sound (null = default). */
-    fun fire(ctx: Context, pkg: String?, ignoreCooldown: Boolean = false): Boolean {
+    /** Returns true if the alarm was played. */
+    fun fire(ctx: Context, ignoreCooldown: Boolean = false): Boolean {
         val app = ctx.applicationContext
 
         // Muted (e.g. on holiday): the alarm stays silent
@@ -23,7 +23,7 @@ object AlarmTrigger {
         lastAlarmTime = now
 
         allowAlarmThroughSilence(app)
-        AlarmPlayer.play(app, pkg)
+        AlarmPlayer.play(app)
         return true
     }
 
