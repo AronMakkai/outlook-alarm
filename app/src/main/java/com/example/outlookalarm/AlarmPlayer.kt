@@ -44,19 +44,19 @@ object AlarmPlayer {
         stop()
         setMaxVolume(app)
         try {
-            player = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                setDataSource(app, uri)
-                isLooping = true
-                setVolume(1f, 1f)
-                prepare()
-                start()
-            }
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            mp.setDataSource(app, uri)
+            mp.isLooping = true
+            mp.setVolume(1f, 1f)
+            mp.prepare()
+            mp.start()
+            player = mp
             showRingingNotification(app)
             handler.postDelayed(autoStop, RING_MAX_MS)
         } catch (e: Exception) {
