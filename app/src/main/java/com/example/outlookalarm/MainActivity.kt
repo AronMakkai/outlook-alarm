@@ -65,6 +65,12 @@ class MainActivity : Activity() {
             toast(if (AlarmPlayer.snooze(this)) "Snoozed for 2 minutes" else "No alarm is ringing")
         }
 
+        findViewById<Button>(R.id.allAppsButton).setOnClickListener {
+            AlarmPrefs.setAllApps(this, !AlarmPrefs.ringsForAllApps(this))
+            refreshAllAppsButton()
+            toast(if (AlarmPrefs.ringsForAllApps(this)) "Any app's notification will ring the alarm" else "Only Outlook will ring the alarm")
+        }
+
         // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
         findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
             val played = AlarmTrigger.fire(this, ignoreCooldown = true)
@@ -79,6 +85,12 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshStatus()
+        refreshAllAppsButton()
+    }
+
+    private fun refreshAllAppsButton() {
+        findViewById<Button>(R.id.allAppsButton).text =
+            if (AlarmPrefs.ringsForAllApps(this)) "Ring for all apps: ON" else "Ring for all apps: OFF"
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

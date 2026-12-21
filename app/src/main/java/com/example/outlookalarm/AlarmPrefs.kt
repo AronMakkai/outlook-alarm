@@ -8,6 +8,7 @@ object AlarmPrefs {
     private const val FILE = "alarm_prefs"
     private const val KEY_SOUND = "sound_uri"
     private const val KEY_MUTE_UNTIL = "mute_until"
+    private const val KEY_ALL_APPS = "all_apps"
 
     /** Returns the chosen alarm sound, the default alarm if never chosen, or null if set to silent. */
     fun getSoundUri(ctx: Context): Uri? {
@@ -35,6 +36,14 @@ object AlarmPrefs {
             .edit()
             .putLong(KEY_MUTE_UNTIL, millis)
             .apply()
+    }
+
+    /** When on, a notification from any personal app rings the alarm. Off by default. */
+    fun ringsForAllApps(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_ALL_APPS, false)
+
+    fun setAllApps(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALL_APPS, on).apply()
     }
 
     fun isMuted(ctx: Context): Boolean = System.currentTimeMillis() < getMuteUntil(ctx)
