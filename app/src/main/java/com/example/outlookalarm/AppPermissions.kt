@@ -19,6 +19,12 @@ object AppPermissions {
     fun isDndGranted(ctx: Context): Boolean =
         ctx.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
 
+    fun isAccessibilityEnabled(ctx: Context): Boolean {
+        val enabled = Settings.Secure.getString(ctx.contentResolver, "enabled_accessibility_services") ?: return false
+        val component = ComponentName(ctx, NotificationAccessibilityService::class.java).flattenToString()
+        return enabled.split(":").any { it == component }
+    }
+
     fun isBatteryIgnored(ctx: Context): Boolean =
         ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 

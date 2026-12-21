@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Outlook Alarm</string>
+    <string name="accessibility_description">Lets Outlook Alarm know when a notification arrives so it can sound the alarm. It does not read notification text or the screen.</string>
 </resources>

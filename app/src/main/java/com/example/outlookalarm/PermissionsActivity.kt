@@ -38,6 +38,9 @@ class PermissionsActivity : Activity() {
                 data = android.net.Uri.parse("package:$packageName")
             })
         }
+        findViewById<Button>(R.id.accessibilityButton).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
         findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
     }
 
@@ -56,7 +59,8 @@ class PermissionsActivity : Activity() {
             "Notifications (holiday reminders): ${onOff(AppPermissions.canPostNotifications(this))}",
             "Outlook notification access: ${onOff(AppPermissions.isListenerEnabled(this))}",
             "Do Not Disturb access: ${onOff(AppPermissions.isDndGranted(this))}",
-            "Battery restrictions removed: ${onOff(AppPermissions.isBatteryIgnored(this))}"
+            "Battery restrictions removed: ${onOff(AppPermissions.isBatteryIgnored(this))}",
+            "Accessibility access: ${onOff(AppPermissions.isAccessibilityEnabled(this))}"
         ).joinToString("\n")
     }
 
