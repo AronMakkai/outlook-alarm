@@ -10,8 +10,7 @@ class OutlookAlarmService : NotificationListenerService() {
     private val outlookPackage = "com.microsoft.office.outlook"
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName) return  // ignore our own notifications
-        if (!AlarmPrefs.ringsForAllApps(this) && sbn.packageName != outlookPackage) return
+        if (sbn.packageName != outlookPackage) return
         if ((sbn.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0) return
 
         // Logged so you can see the channel names in Logcat (filter: "OutlookAlarm")
