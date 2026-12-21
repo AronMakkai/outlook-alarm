@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Amazon-inspired palette: dark navy base with orange accent -->
-    <color name="ic_launcher_background">#232F3E</color>
-    <color name="brand_navy">#232F3E</color>
-    <color name="brand_orange">#FF9900</color>
+    <!-- Metro Darts palette: black and red with gold accents -->
+    <color name="brand_black">#0B0B0B</color>
+    <color name="brand_card">#1C1C1C</color>
+    <color name="brand_card_edge">#3A3320</color>
+    <color name="brand_red">#C62828</color>
+    <color name="brand_gold">#D4AF37</color>
+    <color name="brand_grey">#B0B0B0</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="ic_launcher_background">#0B0B0B</color>
 </resources>

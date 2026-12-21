@@ -1,95 +1,166 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/brand_black">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <TextView
-            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:text="OUTLOOK ALARM"
+            android:textColor="@color/brand_gold"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Never miss an Outlook email"
+            android:textColor="@color/brand_grey"
+            android:textSize="14sp" />
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp" />
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:letterSpacing="0.1"
+            android:text="ALARM"
+            android:textColor="@color/brand_gold"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/openOutlookButton"
+            style="?android:attr/buttonBarButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Open Outlook" />
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_red"
+            android:minHeight="52dp"
+            android:text="Open Outlook"
+            android:textAllCaps="false"
+            android:textColor="@color/white" />
 
         <Button
             android:id="@+id/chooseSoundButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Choose alarm sound" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Choose alarm sound"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
 
         <Button
             android:id="@+id/volumeButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Set alarm volume to maximum" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Set alarm volume to maximum"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
 
         <Button
             android:id="@+id/testButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Test alarm" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Test alarm"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
 
-        <Button
-            android:id="@+id/testNotificationButton"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="TEMP: Simulate Outlook notification" />
+            android:layout_marginTop="24dp"
+            android:letterSpacing="0.1"
+            android:text="HOLIDAY MUTE"
+            android:textColor="@color/brand_gold"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/muteButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Mute alarms until a date (holiday)" />
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_red"
+            android:minHeight="52dp"
+            android:text="Mute alarms until a date"
+            android:textAllCaps="false"
+            android:textColor="@color/white" />
 
         <Button
             android:id="@+id/clearMuteButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Turn alarms back on" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Turn alarms back on"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="Permissions" />
+            android:layout_marginTop="24dp"
+            android:letterSpacing="0.1"
+            android:text="SETTINGS"
+            android:textColor="@color/brand_gold"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <Button
-            android:id="@+id/listenerButton"
+            android:id="@+id/permissionsButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Allow notification access" />
+            android:background="@drawable/btn_gold_filled"
+            android:minHeight="52dp"
+            android:text="Permissions"
+            android:textAllCaps="false"
+            android:textColor="@color/black" />
 
         <Button
-            android:id="@+id/dndButton"
+            android:id="@+id/testNotificationButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Allow Do Not Disturb access" />
-
-        <Button
-            android:id="@+id/batteryButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Remove battery restrictions" />
+            android:layout_marginTop="24dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="TEMP: Simulate Outlook notification"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_grey" />
 
     </LinearLayout>
 </ScrollView>

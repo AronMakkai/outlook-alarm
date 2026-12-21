@@ -2,14 +2,10 @@ package com.example.outlookalarm
 
 import android.app.Activity
 import android.app.DatePickerDialog
-import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Bundle
-import android.os.PowerManager
-import android.provider.Settings
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -24,6 +20,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        MuteNotifier.ensureChannel(this)
         statusText = findViewById(R.id.statusText)
 
         findViewById<Button>(R.id.openOutlookButton).setOnClickListener {
@@ -51,12 +48,6 @@ class MainActivity : Activity() {
             AlarmPlayer.play(this)
         }
 
-        // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
-        findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
-            val played = AlarmTrigger.fire(this, ignoreCooldown = true)
-            toast(if (played) "Simulated Outlook notification: alarm played" else "Alarm did not play (muted)")
-        }
-
         findViewById<Button>(R.id.muteButton).setOnClickListener { pickMuteDate() }
 
         findViewById<Button>(R.id.clearMuteButton).setOnClickListener {
@@ -65,18 +56,14 @@ class MainActivity : Activity() {
             toast("Alarms are back on")
         }
 
-        findViewById<Button>(R.id.listenerButton).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
+        findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
+            val played = AlarmTrigger.fire(this, ignoreCooldown = true)
+            toast(if (played) "Simulated Outlook notification: alarm played" else "Alarm did not play (muted)")
         }
 
-        findViewById<Button>(R.id.dndButton).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-        }
-
-        findViewById<Button>(R.id.batteryButton).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = Uri.parse("package:$packageName")
-            })
+        findViewById<Button>(R.id.permissionsButton).setOnClickListener {
+            startActivity(Intent(this, PermissionsActivity::class.java))
         }
     }
 
@@ -108,7 +95,13 @@ class MainActivity : Activity() {
                 }
                 AlarmPrefs.setMuteUntil(this, end.timeInMillis)
                 refreshStatus()
-                toast("Alarms muted until ${formatDate(end.timeInMillis)}")
+
+                val dateText = formatDate(end.timeInMillis)
+                val notified = MuteNotifier.notifyMuted(this, dateText)
+                toast(
+                    if (notified) "Alarms muted until $dateText. Notification sent."
+                    else "Alarms muted until $dateText. Turn on notifications in Permissions to get a reminder."
+                )
             },
             today.get(Calendar.YEAR),
             today.get(Calendar.MONTH),
@@ -119,8 +112,6 @@ class MainActivity : Activity() {
     }
 
     private fun refreshStatus() {
-        val nm = getSystemService(NotificationManager::class.java)
-        val pm = getSystemService(PowerManager::class.java)
         val soundUri = AlarmPrefs.getSoundUri(this)
         val soundName = if (soundUri == null) {
             "Silent"
@@ -134,23 +125,13 @@ class MainActivity : Activity() {
         }
         statusText.text = listOf(
             muteLine,
-            "Outlook notifications access: ${onOff(isListenerEnabled())}",
-            "Do Not Disturb access: ${onOff(nm.isNotificationPolicyAccessGranted)}",
-            "Battery restrictions removed: ${onOff(pm.isIgnoringBatteryOptimizations(packageName))}",
-            "Alarm sound: $soundName"
+            "Alarm sound: $soundName",
+            "Permissions on: ${AppPermissions.grantedCount(this)} of 4"
         ).joinToString("\n")
     }
 
     private fun formatDate(millis: Long): String =
         SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault()).format(millis)
-
-    private fun isListenerEnabled(): Boolean {
-        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
-        val component = ComponentName(this, OutlookAlarmService::class.java).flattenToString()
-        return enabled.split(":").any { it == component }
-    }
-
-    private fun onOff(on: Boolean) = if (on) "ON" else "OFF"
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 

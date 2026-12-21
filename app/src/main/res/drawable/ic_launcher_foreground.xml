@@ -8,25 +8,25 @@
 
     <!-- Left and right alarm bells -->
     <path
-        android:fillColor="#FF9900"
+        android:fillColor="#D4AF37"
         android:pathData="M34,22 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
     <path
-        android:fillColor="#FF9900"
+        android:fillColor="#D4AF37"
         android:pathData="M74,22 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
 
     <!-- Clock body -->
     <path
-        android:fillColor="#FF9900"
+        android:fillColor="#D4AF37"
         android:pathData="M54,58 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0" />
 
     <!-- Clock face -->
     <path
-        android:fillColor="#232F3E"
+        android:fillColor="#1C1C1C"
         android:pathData="M54,58 m-20,0 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
 
     <!-- Hands -->
     <path
-        android:strokeColor="#FF9900"
+        android:strokeColor="#D4AF37"
         android:strokeWidth="4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
