@@ -5,7 +5,12 @@ import android.media.RingtoneManager
 import android.net.Uri
 
 object AlarmPrefs {
+    const val OUTLOOK_PACKAGE = "com.microsoft.office.outlook"
+    const val SLACK_PACKAGE = "com.Slack"
+
     private const val FILE = "alarm_prefs"
+    private const val KEY_ALARM_OUTLOOK = "alarm_outlook"
+    private const val KEY_ALARM_SLACK = "alarm_slack"
     private const val KEY_SOUND = "sound_uri"
     private const val KEY_MUTE_ON = "mute_on"
     private const val KEY_MUTE_START = "mute_start"
@@ -24,6 +29,22 @@ object AlarmPrefs {
 
     fun setSoundUri(ctx: Context, uri: Uri?) {
         prefs(ctx).edit().putString(KEY_SOUND, uri?.toString() ?: "").apply()
+    }
+
+    /** Whether notifications from this app ring the alarm. Outlook is on by default, Slack off. */
+    fun isAlarmOn(ctx: Context, pkg: String): Boolean = when (pkg) {
+        OUTLOOK_PACKAGE -> prefs(ctx).getBoolean(KEY_ALARM_OUTLOOK, true)
+        SLACK_PACKAGE -> prefs(ctx).getBoolean(KEY_ALARM_SLACK, false)
+        else -> false
+    }
+
+    fun setAlarmOn(ctx: Context, pkg: String, on: Boolean) {
+        val key = when (pkg) {
+            OUTLOOK_PACKAGE -> KEY_ALARM_OUTLOOK
+            SLACK_PACKAGE -> KEY_ALARM_SLACK
+            else -> return
+        }
+        prefs(ctx).edit().putBoolean(key, on).apply()
     }
 
     /** Whether the holiday mute switch is on. */

@@ -10,13 +10,11 @@ import android.view.accessibility.AccessibilityEvent
  */
 class NotificationAccessibilityService : AccessibilityService() {
 
-    private val OUTLOOK_PACKAGE = "com.microsoft.office.outlook"
-
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) return
-        if (pkg != OUTLOOK_PACKAGE) return
+        if (!AlarmPrefs.isAlarmOn(this, pkg)) return
 
         Log.d("OutlookAlarm", "Accessibility saw a notification from $pkg")
         AlarmTrigger.fire(this)

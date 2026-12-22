@@ -119,6 +119,28 @@
             android:textColor="@color/brand_gold" />
 
         <Button
+            android:id="@+id/outlookAlarmButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_red"
+            android:minHeight="52dp"
+            android:text="Outlook alarm: ON"
+            android:textAllCaps="false"
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/slackAlarmButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Slack alarm: OFF"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
+
+        <Button
             android:id="@+id/testButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

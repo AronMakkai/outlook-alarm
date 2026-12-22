@@ -64,6 +64,13 @@ class MainActivity : Activity() {
         endDateButton.setOnClickListener { pickDate(isStart = false) }
         muteToggleButton.setOnClickListener { toggleMute() }
 
+        findViewById<Button>(R.id.outlookAlarmButton).setOnClickListener {
+            toggleAppAlarm(AlarmPrefs.OUTLOOK_PACKAGE, "Outlook")
+        }
+        findViewById<Button>(R.id.slackAlarmButton).setOnClickListener {
+            toggleAppAlarm(AlarmPrefs.SLACK_PACKAGE, "Slack")
+        }
+
         // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
         findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
             val played = AlarmTrigger.fire(this, ignoreCooldown = true)
@@ -149,7 +156,34 @@ class MainActivity : Activity() {
 
     private fun refreshAll() {
         refreshMuteControls()
+        refreshAppAlarmButtons()
         refreshStatus()
+    }
+
+    private fun toggleAppAlarm(pkg: String, name: String) {
+        val on = !AlarmPrefs.isAlarmOn(this, pkg)
+        AlarmPrefs.setAlarmOn(this, pkg, on)
+        toast(if (on) "$name messages will ring the alarm" else "$name messages won't ring the alarm")
+        refreshAll()
+    }
+
+    private fun refreshAppAlarmButtons() {
+        styleToggle(
+            findViewById(R.id.outlookAlarmButton),
+            "Outlook alarm",
+            AlarmPrefs.isAlarmOn(this, AlarmPrefs.OUTLOOK_PACKAGE)
+        )
+        styleToggle(
+            findViewById(R.id.slackAlarmButton),
+            "Slack alarm",
+            AlarmPrefs.isAlarmOn(this, AlarmPrefs.SLACK_PACKAGE)
+        )
+    }
+
+    private fun styleToggle(button: Button, label: String, on: Boolean) {
+        button.text = "$label: ${if (on) "ON" else "OFF"}"
+        button.setBackgroundResource(if (on) R.drawable.btn_red else R.drawable.btn_gold_outline)
+        button.setTextColor(getColor(if (on) R.color.white else R.color.brand_gold))
     }
 
     private fun refreshMuteControls() {
