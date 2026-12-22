@@ -64,11 +64,14 @@ class MainActivity : Activity() {
         endDateButton.setOnClickListener { pickDate(isStart = false) }
         muteToggleButton.setOnClickListener { toggleMute() }
 
-        findViewById<Button>(R.id.outlookAlarmButton).setOnClickListener {
-            toggleAppAlarm(AlarmPrefs.OUTLOOK_PACKAGE, "Outlook")
+        findViewById<Button>(R.id.outlookMeetingsButton).setOnClickListener {
+            toggleSwitch(AlarmPrefs.SWITCH_OUTLOOK_MEETINGS, "Outlook meeting")
+        }
+        findViewById<Button>(R.id.outlookEmailButton).setOnClickListener {
+            toggleSwitch(AlarmPrefs.SWITCH_OUTLOOK_EMAIL, "Outlook email")
         }
         findViewById<Button>(R.id.slackAlarmButton).setOnClickListener {
-            toggleAppAlarm(AlarmPrefs.SLACK_PACKAGE, "Slack")
+            toggleSwitch(AlarmPrefs.SWITCH_SLACK, "Slack")
         }
 
         // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
@@ -160,23 +163,28 @@ class MainActivity : Activity() {
         refreshStatus()
     }
 
-    private fun toggleAppAlarm(pkg: String, name: String) {
-        val on = !AlarmPrefs.isAlarmOn(this, pkg)
-        AlarmPrefs.setAlarmOn(this, pkg, on)
-        toast(if (on) "$name messages will ring the alarm" else "$name messages won't ring the alarm")
+    private fun toggleSwitch(key: String, label: String) {
+        val on = !AlarmPrefs.isSwitchOn(this, key)
+        AlarmPrefs.setSwitchOn(this, key, on)
+        toast(if (on) "$label alerts will ring the alarm" else "$label alerts won't ring the alarm")
         refreshAll()
     }
 
     private fun refreshAppAlarmButtons() {
         styleToggle(
-            findViewById(R.id.outlookAlarmButton),
-            "Outlook alarm",
-            AlarmPrefs.isAlarmOn(this, AlarmPrefs.OUTLOOK_PACKAGE)
+            findViewById(R.id.outlookMeetingsButton),
+            "Outlook meetings",
+            AlarmPrefs.isSwitchOn(this, AlarmPrefs.SWITCH_OUTLOOK_MEETINGS)
+        )
+        styleToggle(
+            findViewById(R.id.outlookEmailButton),
+            "Outlook emails",
+            AlarmPrefs.isSwitchOn(this, AlarmPrefs.SWITCH_OUTLOOK_EMAIL)
         )
         styleToggle(
             findViewById(R.id.slackAlarmButton),
             "Slack alarm",
-            AlarmPrefs.isAlarmOn(this, AlarmPrefs.SLACK_PACKAGE)
+            AlarmPrefs.isSwitchOn(this, AlarmPrefs.SWITCH_SLACK)
         )
     }
 
