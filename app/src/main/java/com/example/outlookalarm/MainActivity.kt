@@ -69,12 +69,6 @@ class MainActivity : Activity() {
             toggleSwitch(AlarmPrefs.SWITCH_SLACK, "Slack")
         }
 
-        // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
-        findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
-            val played = AlarmTrigger.fire(this, ignoreCooldown = true)
-            toast(if (played) "Simulated Outlook notification: alarm played" else "Alarm did not play (muted)")
-        }
-
         findViewById<Button>(R.id.permissionsButton).setOnClickListener {
             startActivity(Intent(this, PermissionsActivity::class.java))
         }
