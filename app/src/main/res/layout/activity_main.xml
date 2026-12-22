@@ -139,27 +139,52 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/muteButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/btn_red"
-            android:minHeight="52dp"
-            android:text="Mute alarms until a date"
-            android:textAllCaps="false"
-            android:textColor="@color/white" />
-
-        <Button
-            android:id="@+id/clearMuteButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/btn_gold_outline"
-            android:minHeight="52dp"
-            android:text="Turn alarms back on"
-            android:textAllCaps="false"
-            android:textColor="@color/brand_gold" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/startDateButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_gold_outline"
+                android:minHeight="52dp"
+                android:text="Start date"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_gold"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/endDateButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_gold_outline"
+                android:minHeight="52dp"
+                android:text="End date"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_gold"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/muteToggleButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_gold_outline"
+                android:minHeight="52dp"
+                android:text="Mute: OFF"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_gold"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"

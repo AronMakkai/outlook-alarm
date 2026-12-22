@@ -9,19 +9,24 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 class MainActivity : Activity() {
 
     private lateinit var statusText: TextView
+    private lateinit var startDateButton: Button
+    private lateinit var endDateButton: Button
+    private lateinit var muteToggleButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         MuteNotifier.ensureChannel(this)
+
         statusText = findViewById(R.id.statusText)
+        startDateButton = findViewById(R.id.startDateButton)
+        endDateButton = findViewById(R.id.endDateButton)
+        muteToggleButton = findViewById(R.id.muteToggleButton)
 
         findViewById<Button>(R.id.openOutlookButton).setOnClickListener {
             val intent = packageManager.getLaunchIntentForPackage(OUTLOOK_PACKAGE)
@@ -44,17 +49,7 @@ class MainActivity : Activity() {
             toast("Alarm volume set to maximum")
         }
 
-        findViewById<Button>(R.id.testButton).setOnClickListener {
-            AlarmPlayer.play(this)
-        }
-
-        findViewById<Button>(R.id.muteButton).setOnClickListener { pickMuteDate() }
-
-        findViewById<Button>(R.id.clearMuteButton).setOnClickListener {
-            AlarmPrefs.setMuteUntil(this, 0L)
-            refreshStatus()
-            toast("Alarms are back on")
-        }
+        findViewById<Button>(R.id.testButton).setOnClickListener { AlarmPlayer.play(this) }
 
         findViewById<Button>(R.id.stopAlarmButton).setOnClickListener {
             AlarmPlayer.stop()
@@ -64,6 +59,10 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.snoozeAlarmButton).setOnClickListener {
             toast(if (AlarmPlayer.snooze(this)) "Snoozed for 2 minutes" else "No alarm is ringing")
         }
+
+        startDateButton.setOnClickListener { pickDate(isStart = true) }
+        endDateButton.setOnClickListener { pickDate(isStart = false) }
+        muteToggleButton.setOnClickListener { toggleMute() }
 
         // TEMPORARY: simulates an Outlook notification, using the same logic as the real one
         findViewById<Button>(R.id.testNotificationButton).setOnClickListener {
@@ -78,7 +77,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refreshStatus()
+        refreshAll()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -87,37 +86,82 @@ class MainActivity : Activity() {
             // Null means the user picked "Silent"
             val uri: Uri? = data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
             AlarmPrefs.setSoundUri(this, uri)
-            refreshStatus()
+            refreshAll()
         }
     }
 
-    /** Lets the user pick a date; alarms stay silent until the end of that day. */
-    private fun pickMuteDate() {
-        val today = Calendar.getInstance()
+    /** Picks the first or last day of the holiday. Alarms are silent from the start of the first day to the end of the last. */
+    private fun pickDate(isStart: Boolean) {
+        val current = Calendar.getInstance()
+        val stored = if (isStart) AlarmPrefs.getMuteStart(this) else AlarmPrefs.getMuteEnd(this)
+        if (stored != 0L) current.timeInMillis = stored
+
         val dialog = DatePickerDialog(
             this,
             { _, year, month, day ->
-                // End of the chosen day, so the alarm comes back on the morning after
-                val end = Calendar.getInstance().apply {
-                    set(year, month, day, 23, 59, 59)
-                    set(Calendar.MILLISECOND, 999)
+                if (isStart) {
+                    val start = dayStart(year, month, day)
+                    AlarmPrefs.setMuteStart(this, start)
+                    // Keep the end date on or after the start date
+                    val end = AlarmPrefs.getMuteEnd(this)
+                    if (end != 0L && end < start) AlarmPrefs.setMuteEnd(this, dayEnd(year, month, day))
+                } else {
+                    val end = dayEnd(year, month, day)
+                    val start = AlarmPrefs.getMuteStart(this)
+                    if (start != 0L && end < start) {
+                        toast("The end date must be on or after the start date")
+                    } else {
+                        AlarmPrefs.setMuteEnd(this, end)
+                    }
                 }
-                AlarmPrefs.setMuteUntil(this, end.timeInMillis)
-                refreshStatus()
-
-                val dateText = formatDate(end.timeInMillis)
-                val notified = MuteNotifier.notifyMuted(this, dateText)
-                toast(
-                    if (notified) "Alarms muted until $dateText. Notification sent."
-                    else "Alarms muted until $dateText. Turn on notifications in Permissions to get a reminder."
-                )
+                MuteScheduler.reschedule(this)
+                refreshAll()
             },
-            today.get(Calendar.YEAR),
-            today.get(Calendar.MONTH),
-            today.get(Calendar.DAY_OF_MONTH)
+            current.get(Calendar.YEAR),
+            current.get(Calendar.MONTH),
+            current.get(Calendar.DAY_OF_MONTH)
         )
         dialog.datePicker.minDate = System.currentTimeMillis()
         dialog.show()
+    }
+
+    private fun toggleMute() {
+        if (AlarmPrefs.isMuteOn(this)) {
+            AlarmPrefs.setMuteOn(this, false)
+            MuteScheduler.reschedule(this)
+            toast("Holiday mute is off. Alarms will ring.")
+        } else {
+            val start = AlarmPrefs.getMuteStart(this)
+            val end = AlarmPrefs.getMuteEnd(this)
+            when {
+                start == 0L || end == 0L -> toast("Pick a start and end date first")
+                end < System.currentTimeMillis() -> toast("That holiday has already ended. Pick new dates.")
+                else -> {
+                    AlarmPrefs.setMuteOn(this, true)
+                    MuteScheduler.reschedule(this)
+                    val sent = MuteNotifier.notifyStarted(this, MuteNotifier.dateText(end))
+                    toast(if (sent) "Holiday mute is on. Notification sent." else "Holiday mute is on.")
+                }
+            }
+        }
+        refreshAll()
+    }
+
+    private fun refreshAll() {
+        refreshMuteControls()
+        refreshStatus()
+    }
+
+    private fun refreshMuteControls() {
+        val start = AlarmPrefs.getMuteStart(this)
+        val end = AlarmPrefs.getMuteEnd(this)
+        startDateButton.text = if (start == 0L) "Start date" else "From ${MuteNotifier.dateText(start)}"
+        endDateButton.text = if (end == 0L) "End date" else "To ${MuteNotifier.dateText(end)}"
+
+        val on = AlarmPrefs.isMuteOn(this)
+        muteToggleButton.text = if (on) "Mute: ON" else "Mute: OFF"
+        muteToggleButton.setBackgroundResource(if (on) R.drawable.btn_red else R.drawable.btn_gold_outline)
+        muteToggleButton.setTextColor(getColor(if (on) R.color.white else R.color.brand_gold))
     }
 
     private fun refreshStatus() {
@@ -127,10 +171,14 @@ class MainActivity : Activity() {
         } else {
             RingtoneManager.getRingtone(this, soundUri)?.getTitle(this) ?: "Custom sound"
         }
-        val muteLine = if (AlarmPrefs.isMuted(this)) {
-            "Alarms muted until: ${formatDate(AlarmPrefs.getMuteUntil(this))}"
-        } else {
-            "Alarms: ON"
+        val muteLine = when {
+            AlarmPrefs.isMuted(this) ->
+                "Holiday mute on until ${MuteNotifier.dateText(AlarmPrefs.getMuteEnd(this))}"
+            AlarmPrefs.isMuteOn(this) && System.currentTimeMillis() > AlarmPrefs.getMuteEnd(this) ->
+                "Holiday has finished. Switch Mute to OFF."
+            AlarmPrefs.isMuteOn(this) ->
+                "Holiday mute starts ${MuteNotifier.dateText(AlarmPrefs.getMuteStart(this))}"
+            else -> "Alarms: ON"
         }
         statusText.text = listOf(
             muteLine,
@@ -139,8 +187,19 @@ class MainActivity : Activity() {
         ).joinToString("\n")
     }
 
-    private fun formatDate(millis: Long): String =
-        SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault()).format(millis)
+    /** Start of the given day, 00:00. */
+    private fun dayStart(year: Int, month: Int, day: Int): Long =
+        Calendar.getInstance().apply {
+            set(year, month, day, 0, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+    /** End of the given day, 23:59:59.999. */
+    private fun dayEnd(year: Int, month: Int, day: Int): Long =
+        Calendar.getInstance().apply {
+            set(year, month, day, 23, 59, 59)
+            set(Calendar.MILLISECOND, 999)
+        }.timeInMillis
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
