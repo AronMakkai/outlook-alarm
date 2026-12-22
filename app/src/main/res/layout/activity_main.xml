@@ -143,28 +143,6 @@
 
 
         <Button
-            android:id="@+id/chooseSoundButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/btn_gold_outline"
-            android:minHeight="52dp"
-            android:text="Choose alarm sound"
-            android:textAllCaps="false"
-            android:textColor="@color/brand_gold" />
-
-        <Button
-            android:id="@+id/volumeButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/btn_gold_outline"
-            android:minHeight="52dp"
-            android:text="Set alarm volume to maximum"
-            android:textAllCaps="false"
-            android:textColor="@color/brand_gold" />
-
-        <Button
             android:id="@+id/outlookMeetingsButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -194,6 +172,28 @@
             android:background="@drawable/btn_gold_outline"
             android:minHeight="52dp"
             android:text="Slack alarm: OFF"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
+
+        <Button
+            android:id="@+id/chooseSoundButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Choose alarm sound"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_gold" />
+
+        <Button
+            android:id="@+id/volumeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_gold_outline"
+            android:minHeight="52dp"
+            android:text="Set alarm volume to maximum"
             android:textAllCaps="false"
             android:textColor="@color/brand_gold" />
 
