@@ -28,11 +28,6 @@ class MainActivity : Activity() {
         endDateButton = findViewById(R.id.endDateButton)
         muteToggleButton = findViewById(R.id.muteToggleButton)
 
-        findViewById<Button>(R.id.openOutlookButton).setOnClickListener {
-            val intent = packageManager.getLaunchIntentForPackage(OUTLOOK_PACKAGE)
-            if (intent != null) startActivity(intent) else toast("Outlook is not installed")
-        }
-
         findViewById<Button>(R.id.chooseSoundButton).setOnClickListener {
             val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
                 putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
@@ -246,7 +241,6 @@ class MainActivity : Activity() {
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     companion object {
-        private const val OUTLOOK_PACKAGE = "com.microsoft.office.outlook"
         private const val REQ_PICK_SOUND = 1
     }
 }
